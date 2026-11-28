@@ -67,6 +67,22 @@ See details in the Wiki: [Docs Home](https://github.com/AJaySi/AI-Writer/wiki)
 
 ---
 
+### See it in action
+
+<p align="center">
+  <img src="../docs/assets/workflows/onboarding-workflow.gif" alt="ALwrity 4-step onboarding workflow: connect platforms, research, brand persona, and AI team" width="800"/>
+  <br/>
+  <em><strong>4-Step Onboarding</strong> — Connect channels, run website research, build your brand persona, and launch your AI marketing team.</em>
+</p>
+
+<p align="center">
+  <img src="../docs/assets/workflows/youtube-studio-workflow.gif" alt="ALwrity YouTube Creator Studio workflow: plan, create video, publish, analyze, engage, and remarket" width="800"/>
+  <br/>
+  <em><strong>YouTube Creator Studio</strong> — End-to-end channel workflow from Channel Bible planning and video creation to publishing, analytics, engagement, and remarketing.</em>
+</p>
+
+---
+
 ### Quick Start
 1) Clone & install
 
