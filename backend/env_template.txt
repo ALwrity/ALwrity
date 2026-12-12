@@ -16,6 +16,10 @@ EXA_API_KEY=your_exa_api_key_here
 # Authentication
 # CLERK_SECRET_KEY=your_clerk_secret_key_here
 
+# Optional payment bypass for local development. When starting Uvicorn directly,
+# also set ENVIRONMENT=development for the bypass to take effect.
+# SKIP_PAYMENT=true
+
 # Frontend URL for OAuth callbacks
 FRONTEND_URL=https://alwrity-ai.vercel.app
 # Optional comma-separated allowlist of trusted frontend origins used for OAuth callback postMessage targetOrigin.
