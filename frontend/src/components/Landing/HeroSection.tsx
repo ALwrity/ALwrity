@@ -1,5 +1,4 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Button,
@@ -11,7 +10,7 @@ import {
   useTheme,
   alpha,
 } from '@mui/material';
-import { useAuth, useClerk } from '@clerk/clerk-react';
+import useLandingSignIn from './useLandingSignIn';
 import {
   RocketLaunch,
   Lightbulb,
@@ -85,17 +84,7 @@ const ScramblingText: React.FC<{
 
 const HeroSection: React.FC = () => {
   const theme = useTheme();
-  const navigate = useNavigate();
-  const { isSignedIn } = useAuth();
-  const { openSignIn } = useClerk();
-
-  const handleAuthNavigation = () => {
-    if (isSignedIn) {
-      navigate('/');
-      return;
-    }
-    openSignIn({ forceRedirectUrl: '/onboarding' });
-  };
+  const startSignIn = useLandingSignIn();
 
   const fadeInUp = {
     hidden: { opacity: 0, y: 24 },
@@ -230,7 +219,7 @@ const HeroSection: React.FC = () => {
                   icon={<RocketLaunch sx={{ fontSize: '1rem !important' }} />}
                   label="AI Marketing Platform"
                   variant="outlined"
-                  onClick={handleAuthNavigation}
+                  onClick={() => startSignIn()}
                   sx={{
                     ...chipSx,
                     background: alpha(theme.palette.primary.main, 0.15),
@@ -242,7 +231,7 @@ const HeroSection: React.FC = () => {
                   icon={<Verified sx={{ fontSize: '1rem !important' }} />}
                   label="AI-First Copilot"
                   variant="outlined"
-                  onClick={handleAuthNavigation}
+                  onClick={() => startSignIn()}
                   sx={{
                     ...chipSx,
                     background: alpha(theme.palette.success.main, 0.15),
@@ -325,7 +314,7 @@ const HeroSection: React.FC = () => {
               >
                 <Stack spacing={0} alignItems="center" sx={{ width: '100%', flex: 1, justifyContent: 'space-evenly' }}>
                   <Button
-                    onClick={handleAuthNavigation}
+                    onClick={() => startSignIn()}
                     variant="contained"
                     size="large"
                     startIcon={<Lightbulb sx={{ fontSize: '1.35rem !important' }} />}

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from '@mui/material';
-import { useAuth, useClerk, useUser } from '@clerk/clerk-react';
-import { useNavigate } from 'react-router-dom';
+import { useAuth, useUser } from '@clerk/clerk-react';
+import useLandingSignIn from './useLandingSignIn';
 import {
-  getPostAuthDestination,
   getStoredFirstName,
   hasSignedInBefore,
 } from '../../utils/returningUserStorage';
@@ -19,10 +18,9 @@ const NavAuthButton: React.FC<NavAuthButtonProps> = ({
   fullWidth = false,
   onNavigate,
 }) => {
-  const navigate = useNavigate();
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
-  const { openSignIn } = useClerk();
+  const startSignIn = useLandingSignIn();
   const [, setProfileTick] = useState(0);
 
   useEffect(() => {
@@ -41,13 +39,7 @@ const NavAuthButton: React.FC<NavAuthButtonProps> = ({
 
   const handleClick = () => {
     onNavigate?.();
-
-    if (isSignedIn) {
-      navigate(getPostAuthDestination());
-      return;
-    }
-
-    openSignIn({ forceRedirectUrl: getPostAuthDestination() });
+    startSignIn();
   };
 
   if (!isLoaded) {
