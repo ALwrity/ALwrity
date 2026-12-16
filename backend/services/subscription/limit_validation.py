@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import text
 from loguru import logger
 
+from config.payment_policy import development_payment_bypass_enabled
 from models.subscription_models import (
     UserSubscription, UsageSummary, SubscriptionPlan, 
     APIProvider, SubscriptionTier
@@ -56,6 +57,9 @@ class LimitValidator:
         Returns:
             (can_proceed, error_message, usage_info)
         """
+        if development_payment_bypass_enabled():
+            return True, "", {}
+
         start_time = time.time()
         try:
             # Use actual_provider_name if provided, otherwise use enum value
@@ -442,6 +446,9 @@ class LimitValidator:
             (can_proceed, error_message, error_details)
             If can_proceed is False, error_message explains which limit would be exceeded
         """
+        if development_payment_bypass_enabled():
+            return True, None, None
+
         try:
             logger.info(f"[Pre-flight Check] 🔍 Starting comprehensive validation for user {user_id}")
             logger.info(f"[Pre-flight Check] 📋 Validating {len(operations)} operation(s) before making any API calls")

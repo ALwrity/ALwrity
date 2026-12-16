@@ -470,6 +470,7 @@ def main():
     
     # Determine mode
     production_mode = args.production
+    os.environ["ALWRITY_RUNTIME_MODE"] = "production" if production_mode else "development"
     enable_reload = (args.reload or args.dev) and not production_mode
     verbose_mode = args.verbose
     

@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from loguru import logger
 import sqlite3
 
+from config.payment_policy import development_payment_bypass_enabled
 from services.database import get_db
 from services.subscription import UsageTrackingService, PricingService
 from services.subscription.schema_utils import ensure_subscription_plan_columns
@@ -122,6 +123,18 @@ async def get_subscription_status(
     """Get simple subscription status for enforcement checks."""
 
     verify_user_access(user_id, current_user)
+
+    if development_payment_bypass_enabled():
+        return {
+            "success": True,
+            "data": {
+                "active": True,
+                "plan": "development",
+                "tier": "development",
+                "can_use_api": True,
+                "limits": {},
+            },
+        }
 
     try:
         ensure_subscription_plan_columns(db)

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from typing import Dict, Any
 from loguru import logger
 
+from config.payment_policy import development_payment_bypass_enabled
 from services.database import get_db
 from services.subscription import PricingService
 from services.subscription.schema_utils import ensure_subscription_plan_columns, ensure_usage_summaries_columns
@@ -92,6 +93,7 @@ async def preflight_check(
             user_id=user_id,
             operations=operations_to_validate
         )
+        payment_bypassed = development_payment_bypass_enabled()
         
         # Get pricing and cost estimation for each operation
         operation_results = []
@@ -165,7 +167,7 @@ async def preflight_check(
                         'remaining': max(0, usage_info.get('limit', 0) - usage_info.get('current_usage', 0))
                     }
                     op_result['limit_info'] = limit_info
-            else:
+            elif not payment_bypassed:
                 # Get current usage for this provider
                 limits = pricing_service.get_user_limits(user_id)
                 if limits:
@@ -204,7 +206,7 @@ async def preflight_check(
             operation_results.append(op_result)
         
         # Get overall usage summary
-        limits = pricing_service.get_user_limits(user_id)
+        limits = None if payment_bypassed else pricing_service.get_user_limits(user_id)
         usage_summary = None
         if limits:
             usage_summary = db.query(UsageSummary).filter(
