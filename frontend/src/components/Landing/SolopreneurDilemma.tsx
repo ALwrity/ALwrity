@@ -17,7 +17,7 @@ import {
   ArrowForward
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
-import { useClerk } from '@clerk/clerk-react';
+import useLandingSignIn from './useLandingSignIn';
 import { ScrambleText } from '../ScrambleText';
 import { landingSectionTitleSx } from './landingStyles';
 
@@ -50,7 +50,7 @@ const ScramblingText: React.FC<{ phrases: string[]; interval?: number; duration?
 
 const SolopreneurDilemma: React.FC = () => {
   const theme = useTheme();
-  const { openSignIn } = useClerk();
+  const startSignIn = useLandingSignIn();
 
   const painPoints = [
     {
@@ -401,7 +401,7 @@ const SolopreneurDilemma: React.FC = () => {
                       variant="contained"
                       size="large"
                       endIcon={<ArrowForward />}
-                      onClick={() => openSignIn({ forceRedirectUrl: '/onboarding' })}
+                      onClick={() => startSignIn()}
                       sx={{
                         mt: 3,
                         py: 2,

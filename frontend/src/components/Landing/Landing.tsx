@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useClerk } from '@clerk/clerk-react';
+import useLandingSignIn from './useLandingSignIn';
 import usePerformanceMonitor from '../../hooks/usePerformanceMonitor';
 import {
   Box,
@@ -135,7 +135,7 @@ const Landing: React.FC = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const { openSignIn } = useClerk();
+  const startSignIn = useLandingSignIn();
   
   // Monitor performance
   usePerformanceMonitor('Landing');
@@ -669,9 +669,7 @@ const Landing: React.FC = () => {
                             </Stack>
                             <Box>
                               <Button
-                                onClick={() =>
-                                  openSignIn({ forceRedirectUrl: feature.href })
-                                }
+                                onClick={() => startSignIn(feature.href)}
                                 size="small"
                                 endIcon={<OpenInNew sx={{ fontSize: 14 }} />}
                                 sx={{

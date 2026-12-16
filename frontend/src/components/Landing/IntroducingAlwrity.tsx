@@ -11,7 +11,7 @@ import {
   useTheme,
   alpha,
 } from '@mui/material';
-import { useClerk } from '@clerk/clerk-react';
+import useLandingSignIn from './useLandingSignIn';
 import {
   RocketLaunch,
   Business,
@@ -28,7 +28,7 @@ import { landingSectionTitleSx, landingSectionSubtitleSx } from './landingStyles
 const IntroducingAlwrity: React.FC = () => {
   const theme = useTheme();
   const [imageLoaded, setImageLoaded] = useState(false);
-  const { openSignIn } = useClerk();
+  const startSignIn = useLandingSignIn();
 
   useEffect(() => {
     const img = new Image();
@@ -147,7 +147,7 @@ const IntroducingAlwrity: React.FC = () => {
             {/* CTA */}
             <motion.div variants={fadeInUp}>
               <Button
-                onClick={() => openSignIn({ forceRedirectUrl: '/onboarding' })}
+                onClick={() => startSignIn()}
                 variant="contained"
                 size="large"
                 startIcon={<RocketLaunch />}

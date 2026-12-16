@@ -14,8 +14,3 @@ export function hasSignedInBefore(): boolean {
 export function getStoredFirstName(): string | null {
   return localStorage.getItem(FIRST_NAME_KEY);
 }
-
-export function getPostAuthDestination(): string {
-  const onboardingComplete = localStorage.getItem('onboarding_complete') === 'true';
-  return onboardingComplete ? '/dashboard' : '/onboarding';
-}

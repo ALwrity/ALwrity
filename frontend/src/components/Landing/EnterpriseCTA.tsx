@@ -10,14 +10,14 @@ import {
   alpha,
 } from '@mui/material';
 import OptimizedImage from './OptimizedImage';
-import { useClerk } from '@clerk/clerk-react';
+import useLandingSignIn from './useLandingSignIn';
 import RocketLaunch from '@mui/icons-material/RocketLaunch';
 import { motion } from 'framer-motion';
 import { landingSectionTitleSx } from './landingStyles';
 
 const EnterpriseCTA: React.FC = () => {
   const theme = useTheme();
-  const { openSignIn } = useClerk();
+  const startSignIn = useLandingSignIn();
 
   const fadeInUp = {
     hidden: { opacity: 0, y: 24 },
@@ -133,7 +133,7 @@ const EnterpriseCTA: React.FC = () => {
 
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.5} alignItems="center">
                       <Button
-                        onClick={() => openSignIn({ forceRedirectUrl: '/onboarding' })}
+                        onClick={() => startSignIn()}
                         variant="contained"
                         size="large"
                         startIcon={<RocketLaunch />}

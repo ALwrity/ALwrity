@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth, useClerk } from '@clerk/clerk-react';
+import React, { useState, useEffect } from 'react';
+import useLandingSignIn from './useLandingSignIn';
 import { Box, Container, Typography, Stack, IconButton, useTheme, alpha, Theme } from '@mui/material';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForward from '@mui/icons-material/ArrowForward';
@@ -183,9 +182,7 @@ const FeatureCardImage: React.FC<FeatureCardImageProps> = ({ feature, theme }) =
 
 const FeatureShowcase: React.FC = () => {
   const theme = useTheme();
-  const navigate = useNavigate();
-  const { isSignedIn } = useAuth();
-  const { openSignIn } = useClerk();
+  const startSignIn = useLandingSignIn();
   const [currentPage, setCurrentPage] = useState(0);
   const [sectionBg, setSectionBg] = useState(PRIMARY_SECTION_BG);
   const itemsPerPage = 3;
@@ -197,14 +194,6 @@ const FeatureShowcase: React.FC = () => {
     img.onerror = () => setSectionBg(FALLBACK_SECTION_BG);
     img.src = PRIMARY_SECTION_BG;
   }, []);
-
-  const handleFeatureClick = useCallback(() => {
-    if (isSignedIn) {
-      navigate('/');
-      return;
-    }
-    openSignIn({ forceRedirectUrl: '/onboarding' });
-  }, [isSignedIn, navigate, openSignIn]);
 
   const handleNext = () => setCurrentPage((prev) => (prev + 1) % totalPages);
   const handlePrev = () => setCurrentPage((prev) => (prev - 1 + totalPages) % totalPages);
@@ -313,11 +302,11 @@ const FeatureShowcase: React.FC = () => {
                         role="button"
                         tabIndex={0}
                         aria-label={`Explore ${feature.title}`}
-                        onClick={handleFeatureClick}
+                        onClick={() => startSignIn()}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            handleFeatureClick();
+                            startSignIn();
                           }
                         }}
                         sx={{

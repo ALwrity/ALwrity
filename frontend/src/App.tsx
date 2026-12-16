@@ -93,7 +93,11 @@ const BacklinkOutreachDashboard = React.lazy(() => import('./components/Backlink
 
 // Root route that chooses Landing (signed out) or InitialRouteHandler (signed in)
 const ClerkRootRoute: React.FC = () => {
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) {
+    return <LazyLoadingFallback message="Checking your session..." />;
+  }
 
   if (isSignedIn) {
     return <InitialRouteHandler />;
