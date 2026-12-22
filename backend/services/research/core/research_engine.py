@@ -26,6 +26,7 @@ import os
 import time
 from typing import Dict, Any, Optional, Callable
 from loguru import logger
+from services.research.youcom_service import is_youcom_enabled
 
 from .research_context import (
     ResearchContext,
@@ -77,6 +78,7 @@ class ResearchEngine:
         # Check provider availability
         self.exa_available = bool(os.getenv("EXA_API_KEY"))
         self.tavily_available = bool(os.getenv("TAVILY_API_KEY"))
+        self.youcom_available = is_youcom_enabled()
         
         logger.info(f"ResearchEngine initialized: exa={self.exa_available}, tavily={self.tavily_available}")
     
@@ -217,6 +219,8 @@ class ResearchEngine:
                 response = await self._execute_exa_research(request, config, user_id, progress_callback)
             elif provider == ResearchProvider.TAVILY:
                 response = await self._execute_tavily_research(request, config, user_id, progress_callback)
+            elif provider == ResearchProvider.YOUCOM:
+                response = await self._execute_youcom_research(request, config, user_id, progress_callback)
             else:
                 response = await self._execute_google_research(request, config, user_id, progress_callback)
             
@@ -421,6 +425,43 @@ class ResearchEngine:
                 return await self._execute_google_research(request, config, user_id, progress_callback)
             raise
     
+    async def _execute_youcom_research(
+        self,
+        request: BlogResearchRequest,
+        config: ResearchConfig,
+        user_id: str,
+        progress_callback: Optional[Callable[[str], None]] = None
+    ) -> BlogResearchResponse:
+        """Execute research using the optional You.com provider."""
+        from services.blog_writer.research.youcom_provider import YouComResearchProvider
+        from services.blog_writer.research.research_strategies import get_strategy_for_mode
+
+        self._progress(progress_callback, "🔍 Executing You.com search...")
+
+        strategy = get_strategy_for_mode(config.mode)
+        topic = request.topic or ", ".join(request.keywords)
+        industry = request.industry or "General"
+        target_audience = request.target_audience or "General"
+
+        research_prompt = strategy.build_research_prompt(topic, industry, target_audience, config)
+
+        try:
+            youcom_provider = YouComResearchProvider()
+            raw_result = await youcom_provider.search(
+                research_prompt, topic, industry, target_audience, config, user_id
+            )
+        except RuntimeError as e:
+            if "You.com not enabled" in str(e):
+                logger.warning("You.com not enabled, falling back to Google")
+                self._progress(progress_callback, "⚠️ You.com unavailable, using Google Search...")
+                config.provider = ResearchProvider.GOOGLE
+                return await self._execute_google_research(request, config, user_id, progress_callback)
+            raise
+
+        self._progress(progress_callback, f"📝 Found {len(raw_result.get('sources', []))} sources")
+
+        return await self._run_analysis(request, raw_result, config, user_id, progress_callback)
+
     async def _execute_google_research(
         self,
         request: BlogResearchRequest,
@@ -607,6 +648,11 @@ class ResearchEngine:
                 "available": True,  # Always available via Gemini
                 "priority": 3,
                 "description": "Google Search grounding"
+            },
+            "youcom": {
+                "available": self.youcom_available,
+                "priority": 4,
+                "description": "You.com web search (opt-in via YOUCOM_ENABLED)"
             }
         }
 
