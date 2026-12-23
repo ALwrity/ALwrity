@@ -314,7 +314,8 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
 
       // Check if it's a connection error that should be handled at the app level
       if (err instanceof Error && (err.name === 'NetworkError' || err.name === 'ConnectionError')) {
-        // Re-throw connection errors to be handled by the app-level error boundary
+        // Record error state for UI consumers and re-throw for callers like InitialRouteHandler
+        setError(err.message);
         throw err;
       }
 
@@ -628,22 +629,31 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   }, []);
 
   useEffect(() => {
+    const runSubscriptionCheck = () => {
+      checkSubscription().catch((err) => {
+        console.warn(
+          'SubscriptionContext: Background subscription check failed:',
+          err instanceof Error ? err.message : err
+        );
+      });
+    };
+
     // Check subscription on mount
-    checkSubscription();
+    runSubscriptionCheck();
 
     // Set up periodic refresh (every 5 minutes)
-    const interval = setInterval(checkSubscription, 5 * 60 * 1000);
+    const interval = setInterval(runSubscriptionCheck, 5 * 60 * 1000);
 
     // Listen for subscription updates
     const handleSubscriptionUpdate = () => {
       console.log('Subscription updated, refreshing...');
-      checkSubscription();
+      runSubscriptionCheck();
     };
 
     // Listen for user authentication changes
     const handleUserAuth = () => {
       console.log('User authenticated, checking subscription...');
-      checkSubscription();
+      runSubscriptionCheck();
     };
 
     window.addEventListener('subscription-updated', handleSubscriptionUpdate);

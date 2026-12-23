@@ -94,7 +94,9 @@ const BillingPage: React.FC = () => {
   
   // Check subscription on mount
   useEffect(() => {
-    checkSubscription();
+    checkSubscription().catch((err) => {
+      console.warn('BillingPage: Subscription check failed:', err instanceof Error ? err.message : err);
+    });
   }, [checkSubscription]);
   
   // Listen for subscription renewal events
@@ -103,7 +105,9 @@ const BillingPage: React.FC = () => {
       // Mark that subscription was renewed (will show toast in subscription status effect)
       sessionStorage.setItem('subscription_renewed', 'true');
       // Refresh subscription status to get latest data
-      checkSubscription();
+      checkSubscription().catch((err) => {
+        console.warn('BillingPage: Subscription refresh after renewal failed:', err instanceof Error ? err.message : err);
+      });
     };
     
     window.addEventListener('subscription-updated', handleSubscriptionRenewed);
@@ -143,7 +147,9 @@ const BillingPage: React.FC = () => {
       // Note: EnhancedBillingDashboard will refresh automatically via API events,
       // but we trigger a manual refresh here to ensure immediate update
       setTimeout(() => {
-        checkSubscription();
+        checkSubscription().catch((err) => {
+          console.warn('BillingPage: Subscription refresh after limit exceeded failed:', err instanceof Error ? err.message : err);
+        });
         // Trigger a custom event to refresh billing dashboard
         window.dispatchEvent(new CustomEvent('billing-refresh-requested'));
       }, 500);
@@ -159,7 +165,9 @@ const BillingPage: React.FC = () => {
   // This page-level refresh button triggers a full page reload
   const handleRefresh = () => {
     showToastNotification('Refreshing billing data...', 'info', { duration: 2000 });
-    checkSubscription();
+    checkSubscription().catch((err) => {
+      console.warn('BillingPage: Manual subscription refresh failed:', err instanceof Error ? err.message : err);
+    });
     // Trigger a full page reload after a short delay to ensure fresh data
     setTimeout(() => {
       window.location.reload();
