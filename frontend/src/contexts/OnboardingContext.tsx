@@ -134,7 +134,9 @@ export const OnboardingProvider: React.FC<OnboardingProviderProps> = ({ children
 
       // Check if it's a connection error that should be handled at the app level
       if (err instanceof Error && (err.name === 'NetworkError' || err.name === 'ConnectionError')) {
-        // Re-throw connection errors to be handled by the app-level error boundary
+        // Record error state and stop loading before re-throwing for callers that handle it
+        setError(err.message);
+        setLoading(false);
         throw err;
       }
 
@@ -174,7 +176,12 @@ export const OnboardingProvider: React.FC<OnboardingProviderProps> = ({ children
         return;
       }
       console.log('OnboardingContext: Initializing onboarding data...');
-      fetchOnboardingData();
+      fetchOnboardingData().catch((err) => {
+        console.warn(
+          'OnboardingContext: Onboarding initialization failed:',
+          err instanceof Error ? err.message : err
+        );
+      });
     }
   }, [isSignedIn, clerkLoaded, fetchOnboardingData]);
 
@@ -224,7 +231,12 @@ export const OnboardingProvider: React.FC<OnboardingProviderProps> = ({ children
     });
     
     // Refresh from backend to ensure consistency
-    refresh();
+    refresh().catch((err) => {
+      console.warn(
+        'OnboardingContext: Refresh after step completion failed:',
+        err instanceof Error ? err.message : err
+      );
+    });
   }, [data, refresh]);
 
   /**
@@ -251,7 +263,12 @@ export const OnboardingProvider: React.FC<OnboardingProviderProps> = ({ children
     setLoading(true);
     
     // Re-fetch fresh data
-    fetchOnboardingData();
+    fetchOnboardingData().catch((err) => {
+      console.warn(
+        'OnboardingContext: Refresh after reset failed:',
+        err instanceof Error ? err.message : err
+      );
+    });
   }, [fetchOnboardingData]);
 
   /**

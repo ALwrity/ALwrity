@@ -104,7 +104,12 @@ const ClerkProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
               size="small" 
               onClick={() => {
                 clearError();
-                refresh();
+                refresh().catch((err) => {
+                  console.warn(
+                    'ProtectedRoute: Failed to refresh onboarding status:',
+                    err instanceof Error ? err.message : err
+                  );
+                });
               }}
               startIcon={<RefreshIcon />}
             >
