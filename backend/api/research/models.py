@@ -74,6 +74,7 @@ class ProviderStatusResponse(BaseModel):
     exa: Dict[str, Any]
     tavily: Dict[str, Any]
     google: Dict[str, Any]
+    youcom: Optional[Dict[str, Any]] = None
 
 
 # ============================================================================

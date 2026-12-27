@@ -51,6 +51,7 @@ class ProviderPreference(str, Enum):
     TAVILY = "tavily"   # Force Tavily AI search
     GOOGLE = "google"   # Force Google grounding
     HYBRID = "hybrid"   # Use multiple providers
+    YOUCOM = "youcom"   # Force You.com search (opt-in via YOUCOM_ENABLED)
 
 
 class ResearchPersonalizationContext(BaseModel):

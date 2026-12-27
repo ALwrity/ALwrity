@@ -87,6 +87,7 @@ class ResearchProvider(str, Enum):
     GOOGLE = "google"  # Gemini native grounding
     EXA = "exa"        # Exa neural search
     TAVILY = "tavily"  # Tavily AI-powered search
+    YOUCOM = "youcom"  # You.com search (opt-in via YOUCOM_ENABLED)
 
 
 class ResearchConfig(BaseModel):

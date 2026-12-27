@@ -29,6 +29,7 @@ from .research_context import (
     ContentType,
 )
 from models.blog_models import ResearchConfig, ResearchProvider, ResearchMode
+from services.research.youcom_service import is_youcom_enabled
 
 
 class ParameterOptimizer:
@@ -85,6 +86,7 @@ class ParameterOptimizer:
         """Initialize the optimizer."""
         self.exa_available = bool(os.getenv("EXA_API_KEY"))
         self.tavily_available = bool(os.getenv("TAVILY_API_KEY"))
+        self.youcom_available = is_youcom_enabled()
         logger.info(f"ParameterOptimizer initialized: exa={self.exa_available}, tavily={self.tavily_available}")
     
     def optimize(self, context: ResearchContext) -> Tuple[ResearchProvider, ResearchConfig]:
@@ -198,6 +200,11 @@ class ParameterOptimizer:
             
         if preference == ProviderPreference.GOOGLE:
             return ResearchProvider.GOOGLE
+
+        if preference == ProviderPreference.YOUCOM:
+            if self.youcom_available:
+                return ResearchProvider.YOUCOM
+            logger.warning("You.com requested but not enabled (YOUCOM_ENABLED), falling back")
         
         # AUTO mode: Always prefer Exa → Tavily → Google
         # Exa provides superior semantic search for all content types
@@ -347,6 +354,8 @@ class ParameterOptimizer:
             provider = ResearchProvider.TAVILY
         elif context.provider_preference == ProviderPreference.GOOGLE:
             provider = ResearchProvider.GOOGLE
+        elif context.provider_preference == ProviderPreference.YOUCOM and self.youcom_available:
+            provider = ResearchProvider.YOUCOM
         
         # Map depth to mode
         mode_map = {

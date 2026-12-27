@@ -27,6 +27,7 @@ from .exa_service import ExaService
 from .exa_content_research import ExaContentResearchProvider, get_exa_content_provider
 from .exa_monitors import ExaMonitorClient, get_exa_monitor_client
 from .tavily_service import TavilyService
+from .youcom_service import YouComService
 
 # Core Research Engine (v2.0)
 from .core import (
@@ -45,6 +46,7 @@ __all__ = [
     "GoogleSearchService",
     "ExaService",
     "TavilyService",
+    "YouComService",
     
     # Shared content research provider
     "ExaContentResearchProvider",

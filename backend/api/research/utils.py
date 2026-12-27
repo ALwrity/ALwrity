@@ -43,6 +43,7 @@ def convert_to_research_context(request, user_id: str) -> ResearchContext:
         "tavily": ProviderPreference.TAVILY,
         "google": ProviderPreference.GOOGLE,
         "hybrid": ProviderPreference.HYBRID,
+        "youcom": ProviderPreference.YOUCOM,
     }
     
     content_type_map = {
@@ -118,6 +119,7 @@ def map_provider_to_preference(provider: str) -> ProviderPreference:
         "exa": ProviderPreference.EXA,
         "tavily": ProviderPreference.TAVILY,
         "google": ProviderPreference.GOOGLE,
+        "youcom": ProviderPreference.YOUCOM,
     }
     return mapping.get(provider, ProviderPreference.AUTO)
 

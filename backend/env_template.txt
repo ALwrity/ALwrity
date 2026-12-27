@@ -13,6 +13,13 @@ EXA_API_KEY=your_exa_api_key_here
 # SERPBASE_API_KEY=your_serpbase_api_key_here  # optional Google SERP provider (https://serpbase.dev)
 # SERPBASE_BASE_URL=https://api.serpbase.dev/google/search  # optional override for tests/proxies
 
+# You.com search (Optional, opt-in). Set YOUCOM_ENABLED=true and pass provider=youcom to use it.
+# With YDC_API_KEY set, the keyed You.com Search and Extract APIs are used.
+# Without a key, the keyless You.com MCP endpoint (https://api.you.com/mcp/free) is used.
+# YOUCOM_ENABLED=false
+# YDC_API_KEY=your_youcom_api_key_here
+# YOUCOM_EXTRACT_CONTENT=false  # also fetch full page markdown for each result
+
 # Authentication
 # CLERK_SECRET_KEY=your_clerk_secret_key_here
 
